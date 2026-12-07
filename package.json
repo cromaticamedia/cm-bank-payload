@@ -1,6 +1,6 @@
 {
   "name": "cm-bank-payload",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "description": "A project meant to work as a block bank for reusable blocks.",
   "author": "Leonardo Risco",
   "license": "MIT",
@@ -21,6 +21,7 @@
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
     "@payloadcms/db-postgres": "3.81.0",
+    "@payloadcms/email-nodemailer": "^3.81.0",
     "@payloadcms/next": "3.81.0",
     "@payloadcms/richtext-lexical": "3.81.0",
     "@payloadcms/storage-s3": "^3.81.0",
@@ -51,6 +52,7 @@
     "graphql": "^16.8.1",
     "lodash": "^4.18.1",
     "next": "16.2.1",
+    "nodemailer": "^10.6.1",
     "payload": "3.81.0",
     "postcss": "^8.5.13",
     "react": "19.2.4",

@@ -72,8 +72,9 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: mongooseAdapter({
-    url: process.env.DATABASE_URL,
+  db: postgresAdapter({
+    push: true,
+    pool: { connectionString: resolveDatabaseURL() },
   }),
 })
 ```

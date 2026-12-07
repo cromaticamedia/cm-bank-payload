@@ -2,10 +2,15 @@ import AppShell from '@/components/organisms/AppShell'
 import type { LocaleCode } from '@/config/locales'
 import Footer from '@/components/molecules/Footer'
 import { LoadingProvider } from '@/providers/LoadingProvider'
+import { locales } from '@/config/locales'
 
 type Props = {
   children: React.ReactNode
   params: Promise<{ locale: string }>
+}
+
+export function generateStaticParams() {
+  return [{ locale: 'en' }, { locale: 'es' }]
 }
 
 export default async function LocaleLayout({ children, params }: Props) {

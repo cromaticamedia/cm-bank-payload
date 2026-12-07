@@ -60,6 +60,10 @@
   --color-neutral-900: var(--project-neutral-900);
   --color-neutral-1000: var(--project-neutral-1000);
 
+  /* Extras */
+  --color-extra-100: var(--project-extra-100);
+  --color-extra-200: var(--project-extra-200);
+
   /* Success */
   --color-success-100: #052e16;
   --color-success-200: #14532d;
@@ -103,9 +107,10 @@
   --font-tertiary: var(--project-font-tertiary), sans-serif;
   --font-body: var(--project-font-body), system-ui, sans-serif;
 
+  --text-size-10: 80px;
   --text-size-9: 64px;
-  --text-size-8: 48px;
-  --text-size-7: 36px;
+  --text-size-8: 55px;
+  --text-size-7: 48px;
   --text-size-6: 32px;
   --text-size-5: 20px;
   --text-size-4: 18px;
@@ -253,6 +258,10 @@
   --project-neutral-900: #c3c7cc;
   --project-neutral-1000: #ffffff;
 
+  /* Extras */
+  --project-extra-100: #4cd6ff;
+  --project-extra-200: #fafafa;
+
   --project-font-primary: var(--font-stack-sans-notch);
   --project-font-secondary: var(--font-microgramma);
   --project-font-tertiary: var(--font-michroma);
@@ -299,6 +308,9 @@
   --sidebar-ring: oklch(0.708 0 0);
 
   --project-text-color: var(--color-black);
+
+  /* Extra Variables */
+  --nav-height: 5.5rem;
 }
 
 .dark {

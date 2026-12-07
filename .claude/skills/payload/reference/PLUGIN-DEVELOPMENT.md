@@ -1302,7 +1302,7 @@ Include a `dev/` directory with a complete Payload project for local development
 1. Create `dev/.env` from `.env.example`:
 
 ```bash
-DATABASE_URL=mongodb://127.0.0.1/plugin-dev
+DATABASE_PROD_URL=your-db-access
 PAYLOAD_SECRET=your-secret-here
 ```
 
@@ -1315,7 +1315,10 @@ import { myPlugin } from '../src/index.js'
 
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET!,
-  db: mongooseAdapter({ url: process.env.DATABASE_URL! }),
+  db: postgresAdapter({
+    push: true,
+    pool: { connectionString: resolveDatabaseURL() },
+  }),
   plugins: [
     myPlugin({
       collections: ['posts'],

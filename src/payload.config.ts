@@ -5,12 +5,15 @@ import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
+import { transporter } from '@/lib/nodemailer'
+import { resolveDatabaseURL } from '@/utils/database-url'
 import Blocks from '@/collections/Blocks'
 import Users from '@/collections/Users'
 import Medias from '@/collections/Medias'
 import { en } from '@payloadcms/translations/languages/en'
 import { es } from '@payloadcms/translations/languages/es'
 import { pt } from '@payloadcms/translations/languages/pt'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import Templates from '@/collections/Templates'
 
 const filename = fileURLToPath(import.meta.url)
@@ -43,15 +46,18 @@ export default buildConfig({
     fallback: true,
   },
   collections: [Blocks, Templates, Medias, Users],
+  email: nodemailerAdapter({
+    defaultFromAddress: 'cromaticamedia.pe@gmail.com',
+    defaultFromName: 'Cromatica Media',
+    transport: transporter,
+  }),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: postgresAdapter({
-    pool: {
-      connectionString: process.env.DATABASE_URL || '',
-    },
+    pool: { connectionString: resolveDatabaseURL() },
   }),
   sharp,
   plugins: [
