@@ -95,6 +95,9 @@
       "esbuild",
       "unrs-resolver"
     ],
+    "ignoredBuiltDependencies": [
+      "msw"
+    ],
     "overrides": {
       "sharp": "0.34.5"
     }
