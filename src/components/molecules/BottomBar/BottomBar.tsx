@@ -55,7 +55,7 @@ export default function BottomBar({ locale, theme, onApplyTheme }: BottomBarProp
       {prefsOpen && (
         <>
           <div className="fixed inset-0 z-40 lg:hidden" onClick={() => setPrefsOpen(false)} />
-          <div className="fixed bottom-14 left-2 right-2 z-50 lg:hidden">
+          <div className="fixed bottom-19 left-2 right-2 z-50 lg:hidden">
             <PreferencesContent
               locale={locale}
               theme={theme}

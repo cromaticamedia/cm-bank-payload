@@ -1,6 +1,10 @@
+import type { postgresAdapter } from '@payloadcms/db-postgres'
+
+type PoolConfig = Parameters<typeof postgresAdapter>[0]['pool']
 type DbTarget = 'dev' | 'prod'
 
 const LOCAL_HOST = /@(localhost|127\.0\.0\.1|0\.0\.0\.0|host\.docker\.internal)[:/]/
+const SUPABASE_POOLER = /\.pooler\.supabase\.com:(\d+)\//
 
 const resolveTarget = (): DbTarget => {
   const isProd = process.env.ENV_IS_PROD
@@ -8,13 +12,22 @@ const resolveTarget = (): DbTarget => {
   if (isProd === undefined) {
     throw new Error(`ENV_IS_PROD must be "TRUE" or "FALSE", received "${isProd}"`)
   }
-  const response = isProd === 'TRUE' ? 'prod' : 'dev'
-  return response
+  return isProd === 'TRUE' ? 'prod' : 'dev'
+}
+
+// Migrations need a stable session (advisory locks, multi-statement
+// transactions), which the transaction pooler does not guarantee.
+// Scripts that migrate set DB_MIGRATE=TRUE to get the session pooler URL.
+const isMigrating = (): boolean => process.env.DB_MIGRATE === 'TRUE'
+
+const resolveKey = (target: DbTarget): string => {
+  if (target === 'dev') return 'DATABASE_DEV_URL'
+  return isMigrating() ? 'DATABASE_PROD_MIGRATE_URL' : 'DATABASE_PROD_URL'
 }
 
 export const resolveDatabaseURL = (): string => {
   const target = resolveTarget()
-  const key = target === 'prod' ? 'DATABASE_PROD_URL' : 'DATABASE_DEV_URL'
+  const key = resolveKey(target)
   const url = process.env[key]
 
   if (!url) {
@@ -34,6 +47,20 @@ export const resolveDatabaseURL = (): string => {
         `If you pasted this into a hosting dashboard, drop the surrounding ` +
         `quotes and the variable name: the value is the bare URL.`,
     )
+  }
+
+  if (target === 'prod' && !isMigrating()) {
+    // Session mode pins one Postgres connection per client. With 13 build
+    // workers or several serverless instances it hits the pool_size cap
+    // (EMAXCONNSESSION) almost immediately. Runtime must use port 6543.
+    const port = url.match(SUPABASE_POOLER)?.[1]
+    if (port === '5432') {
+      throw new Error(
+        'DATABASE_PROD_URL points at the Supabase session pooler (port 5432). ' +
+          'Use the transaction pooler (port 6543) for runtime and builds, and ' +
+          'keep the session pooler in DATABASE_PROD_MIGRATE_URL for migrations.',
+      )
+    }
   }
 
   if (target === 'dev') {
@@ -59,11 +86,35 @@ export const resolveDatabaseURL = (): string => {
   return url
 }
 
+const resolvePoolSize = (): number => {
+  const raw = process.env.DATABASE_POOL_SIZE
+  if (raw === undefined || raw === '') return 10 // node-postgres default
+
+  const size = Number(raw)
+  if (!Number.isInteger(size) || size < 1) {
+    throw new Error(`DATABASE_POOL_SIZE must be a positive integer, received "${raw}"`)
+  }
+  return size
+}
+
+/** Full pool config for postgresAdapter. */
+export const resolvePoolConfig = (): PoolConfig => ({
+  connectionString: resolveDatabaseURL(),
+  max: resolvePoolSize(),
+  // Serverless instances stay warm between requests; release idle
+  // connections so a frozen instance does not hold pooler slots.
+  idleTimeoutMillis: 10_000,
+  connectionTimeoutMillis: 10_000,
+})
+
+export const isDevTarget = (): boolean => resolveTarget() === 'dev'
+
 /** For logging. Host and database only, never the credentials. */
 export const describeDatabase = (): string => {
   const target = resolveTarget()
   const url = resolveDatabaseURL()
   const host = url.split('@').pop()?.split('?')[0] ?? 'unknown'
+  const mode = isMigrating() ? ' (migrate)' : ''
 
-  return `${target} → ${host}`
+  return `${target}${mode} → ${host}`
 }

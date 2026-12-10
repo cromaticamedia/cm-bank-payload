@@ -56,7 +56,7 @@ export default function PreferencesSection({
 
   return (
     <div className="relative mb-4 w-full" ref={popoverRef}>
-      <Separator className="mb-[11.9px]" />
+      <Separator className="mb-[13.9px]" />
       <button
         onClick={() => setPrefsOpen((p) => !p)}
         className={cn(

@@ -1,5 +1,6 @@
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
+import { describeDatabase } from './src/utils/database-url'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -57,6 +58,15 @@ const nextConfig: NextConfig = {
     root: path.resolve(dirname),
     resolveExtensions: ['.tsx', '.ts', '.jsx', '.js', '.mjs', '.cjs'],
   },
+}
+
+if (!process.env.CM_DB_LOGGED) {
+  try {
+    console.log(`- Database:     ${describeDatabase()}`)
+  } catch (error) {
+    console.warn(`- Database:     ${(error as Error).message}`)
+  }
+  process.env.CM_DB_LOGGED = '1'
 }
 
 export default withPayload(nextConfig, { devBundleServerPackages: false })

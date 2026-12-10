@@ -5,7 +5,6 @@ import type { Metadata } from 'next'
 
 interface PageProps {
   params: Promise<{ locale: string }>
-  searchParams: Promise<{ page?: string }>
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -41,12 +40,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
-export default async function BlocksPage({ params, searchParams }: PageProps) {
+export default async function BlocksPage({ params }: PageProps) {
   const { locale } = await params
-  const { page } = await searchParams
-  const cardsPerPageFallback = 8
-  const currentPage = Math.max(1, parseInt(page ?? '1', cardsPerPageFallback))
-  const data = await queryBlocksPaginated(currentPage)
-
-  return <BlocksView locale={locale as LocaleCode} data={data} currentPage={currentPage} />
+  const data = await queryBlocksPaginated(1)
+  return <BlocksView locale={locale as LocaleCode} data={data} currentPage={1} />
 }

@@ -1,11 +1,16 @@
-import { queryBlockBySlug } from '@/queries/blocks'
+import { queryBlockBySlug, queryBlockSlugs } from '@/queries/blocks'
 import BlockDetailView from '@/views/BlockDetailView/BlockDetailView'
-import type { LocaleCode } from '@/config/locales'
+import { localeCodes, type LocaleCode } from '@/config/locales'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 interface PageProps {
   params: Promise<{ locale: string; slug: string }>
+}
+
+export async function generateStaticParams() {
+  const slugs = await queryBlockSlugs()
+  return localeCodes.flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -18,17 +23,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = (block.description as string) ?? ''
 
   return {
-    title: `${label} — Block Bank`,
+    title: `${label} | Block Bank`,
     description,
     alternates: {
       canonical: `/${locale}/blocks/${slug}`,
-      languages: {
-        en: `/en/blocks/${slug}`,
-        es: `/es/blocks/${slug}`,
-      },
+      languages: Object.fromEntries(localeCodes.map((l) => [l, `/${l}/blocks/${slug}`])),
     },
     openGraph: {
-      title: `${label} — Block Bank`,
+      title: `${label} | Block Bank`,
       description,
       type: 'website',
       locale: isEn ? 'en_US' : 'es_PE',

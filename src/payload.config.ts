@@ -6,7 +6,7 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 import { transporter } from '@/lib/nodemailer'
-import { resolveDatabaseURL } from '@/utils/database-url'
+import { resolveDatabaseURL, isDevTarget } from '@/utils/database-url'
 import Blocks from '@/collections/Blocks'
 import Users from '@/collections/Users'
 import Medias from '@/collections/Medias'
@@ -58,6 +58,7 @@ export default buildConfig({
   },
   db: postgresAdapter({
     pool: { connectionString: resolveDatabaseURL() },
+    push: isDevTarget(),
   }),
   sharp,
   plugins: [

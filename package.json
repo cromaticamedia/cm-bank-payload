@@ -1,6 +1,6 @@
 {
   "name": "cm-bank-payload",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "A project meant to work as a block bank for reusable blocks.",
   "author": "Leonardo Risco",
   "license": "MIT",
@@ -16,7 +16,9 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
-    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
+    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
+    "db:backup": "bash src/scripts/Database/generate-backup.sh",
+    "db:restore": "bash src/scripts/Database/restore-backup.sh"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -59,7 +61,7 @@
     "react-dom": "19.2.4",
     "react-hook-form": "^7.74.0",
     "shadcn": "^4.6.0",
-    "sharp": "0.34.2",
+    "sharp": "0.34.5",
     "shiki": "^4.0.2",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.5.0",
@@ -92,6 +94,9 @@
       "sharp",
       "esbuild",
       "unrs-resolver"
-    ]
+    ],
+    "overrides": {
+      "sharp": "0.34.5"
+    }
   }
 }
