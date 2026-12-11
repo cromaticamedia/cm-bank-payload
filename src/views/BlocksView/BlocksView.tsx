@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import NavLink from '@/components/atoms/NavLink'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import LayoutContainer from '@/components/atoms/LayoutContainer'
 import Typography from '@/components/atoms/Typography'
 import PageHeader from '@/components/molecules/PageHeader'
@@ -19,21 +19,49 @@ import {
 import { StackPlusIcon, ArrowClockwiseIcon } from '@phosphor-icons/react'
 import { Button } from '@/components/atoms/Button'
 import { useTranslations } from '@/hooks/useTranslations'
+import { BLOCKS_PER_PAGE } from '@/catalogs/blocks'
 import type { LocaleCode } from '@/config/locales'
-import type { queryBlocksPaginated } from '@/queries/blocks'
+import type { queryBlocks } from '@/queries/blocks'
 import translations from './translations.json'
+
+type BlocksList = Awaited<ReturnType<typeof queryBlocks>>
 
 interface BlocksViewProps {
   locale: LocaleCode
-  data: Awaited<ReturnType<typeof queryBlocksPaginated>>
+  blocks: BlocksList
   currentPage: number
 }
 
-const BlocksView = ({ locale, data, currentPage }: BlocksViewProps) => {
+const getTotalPages = (count: number) => Math.max(1, Math.ceil(count / BLOCKS_PER_PAGE))
+
+const clampPage = (raw: string | null, totalPages: number) => {
+  const page = Number(raw ?? 1)
+  if (!Number.isInteger(page)) return 1
+  return Math.min(Math.max(page, 1), totalPages)
+}
+
+/** Reads ?page= from the URL. Must be rendered inside <Suspense>. */
+export const BlocksViewRouted = (props: Omit<BlocksViewProps, 'currentPage'>) => {
+  const searchParams = useSearchParams()
+  const currentPage = clampPage(searchParams.get('page'), getTotalPages(props.blocks.length))
+
+  return <BlocksView {...props} currentPage={currentPage} />
+}
+
+const BlocksView = ({ locale, blocks, currentPage }: BlocksViewProps) => {
   const t = useTranslations(translations, locale)
   const router = useRouter()
   const { startLoading, stopLoading } = useLoading()
-  const { docs: blocks, totalDocs, totalPages, hasPrevPage, hasNextPage } = data
+
+  const totalDocs = blocks.length
+  const totalPages = getTotalPages(totalDocs)
+  const hasPrevPage = currentPage > 1
+  const hasNextPage = currentPage < totalPages
+
+  const start = (currentPage - 1) * BLOCKS_PER_PAGE
+  const visibleBlocks = blocks.slice(start, start + BLOCKS_PER_PAGE)
+
+  const pageHref = (n: number) => (n === 1 ? `/${locale}/blocks` : `/${locale}/blocks?page=${n}`)
   const subtitle = `${totalDocs} ${totalDocs === 1 ? t.subtitle_one : t.subtitle_many}`
 
   return (
@@ -75,7 +103,7 @@ const BlocksView = ({ locale, data, currentPage }: BlocksViewProps) => {
           </PageHeader>
         </div>
 
-        {blocks.length === 0 ? (
+        {totalDocs === 0 ? (
           <div className="flex flex-col items-center justify-center py-32 gap-6 text-center">
             <div className="flex items-center justify-center w-30 h-30 bg-neutral-900 dark:bg-neutral-300/50 border border-neutral-800 dark:border-neutral-700/50 text-6xl">
               📦
@@ -96,28 +124,28 @@ const BlocksView = ({ locale, data, currentPage }: BlocksViewProps) => {
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-              {blocks.map((block) => (
+              {visibleBlocks.map((block) => (
                 <BlockCard key={block.id} block={block} locale={locale} />
               ))}
             </div>
 
-            {totalDocs > 0 && (
+            {totalPages > 1 && (
               <div className="flex items-center justify-center gap-3 pb-4 pt-5">
                 <PaginationLink
-                  href={`/${locale}/blocks?page=${currentPage - 1}`}
+                  href={pageHref(currentPage - 1)}
                   disabled={!hasPrevPage}
                   label={t.prevPage}
                 />
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                   <PaginationLink
                     key={p}
-                    href={`/${locale}/blocks?page=${p}`}
+                    href={pageHref(p)}
                     label={String(p)}
                     active={p === currentPage}
                   />
                 ))}
                 <PaginationLink
-                  href={`/${locale}/blocks?page=${currentPage + 1}`}
+                  href={pageHref(currentPage + 1)}
                   disabled={!hasNextPage}
                   label={t.nextPage}
                 />

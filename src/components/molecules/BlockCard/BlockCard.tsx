@@ -9,17 +9,15 @@ import { CardHeader, CardBody, CardFooter } from '@/components/atoms/Card'
 import { Button } from '@/components/atoms/Button'
 import NavLink from '@/components/atoms/NavLink/NavLink'
 import type { Media } from '@/payload-types'
-import type { queryBlocksPaginated } from '@/queries/blocks'
+import type { BlockCardData } from '@/queries/blocks'
 import { Separator } from '@/components/atoms/Separator'
 import { cn } from '@/utils/styles'
 import { useTranslations } from '@/hooks/useTranslations'
 import translations from './translations.json'
 import { Chip, type ChipVariant } from '@/components/atoms/Chip'
 
-type Block = Awaited<ReturnType<typeof queryBlocksPaginated>>['docs'][number]
-
 interface BlockCardProps {
-  block: Block
+  block: BlockCardData
   locale: LocaleCode
 }
 

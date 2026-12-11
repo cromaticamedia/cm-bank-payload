@@ -1,11 +1,14 @@
-import { queryBlocksPaginated } from '@/queries/blocks'
-import BlocksView from '@/views/BlocksView'
-import type { LocaleCode } from '@/config/locales'
+import { Suspense } from 'react'
+import { queryBlocks } from '@/queries/blocks'
+import BlocksView, { BlocksViewRouted } from '@/views/BlocksView'
+import { localeCodes, type LocaleCode } from '@/config/locales'
 import type { Metadata } from 'next'
 
 interface PageProps {
   params: Promise<{ locale: string }>
 }
+
+const basePath = '/blocks'
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params
@@ -19,29 +22,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      locale: isEn ? 'en_US' : 'es_PE',
-    },
-    twitter: {
-      card: 'summary',
-      title,
-      description,
-    },
     alternates: {
-      canonical: `/${locale}/blocks`,
-      languages: {
-        en: '/en/blocks',
-        es: '/es/blocks',
-      },
+      canonical: `/${locale}${basePath}`,
+      languages: Object.fromEntries(localeCodes.map((l) => [l, `/${l}${basePath}`])),
     },
   }
 }
 
 export default async function BlocksPage({ params }: PageProps) {
   const { locale } = await params
-  const data = await queryBlocksPaginated(1)
-  return <BlocksView locale={locale as LocaleCode} data={data} currentPage={1} />
+  const blocks = await queryBlocks()
+  const viewProps = { locale: locale as LocaleCode, blocks }
+
+  return (
+    <Suspense fallback={<BlocksView {...viewProps} currentPage={1} />}>
+      <BlocksViewRouted {...viewProps} />
+    </Suspense>
+  )
 }
