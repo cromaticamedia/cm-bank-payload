@@ -1,25 +1,65 @@
-import type { CollectionConfig } from 'payload'
-import { isAuthenticated, isAdmin } from '@/hooks/useAuth'
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  CollectionConfig,
+} from 'payload'
 import { ValidationError } from 'payload'
+import { revalidatePath } from 'next/cache'
+import { isAuthenticated, isAdmin, isDeveloper } from '@/hooks/useAuth'
 import AuthorField from '@/fields/author'
 import ChipsField from '@/fields/ChipsField/ChipsField.field'
+import {
+  BLOCK_CATEGORIES,
+  BLOCK_STATUSES,
+  DEFAULT_BLOCK_STATUS,
+  buildStatusDescription,
+  toSelectOptions,
+} from '@/catalogs/blocks'
+
+const revalidateBlocks = (context: Record<string, unknown>) => {
+  if (context?.disableRevalidate) return
+  try {
+    revalidatePath('/[locale]/blocks', 'layout')
+  } catch {
+    // Outside a Next.js request (seed or migration scripts) there is nothing to revalidate
+  }
+}
+
+const afterChangeRevalidate: CollectionAfterChangeHook = ({ doc, req }) => {
+  revalidateBlocks(req.context)
+  return doc
+}
+
+const afterDeleteRevalidate: CollectionAfterDeleteHook = ({ doc, req }) => {
+  revalidateBlocks(req.context)
+  return doc
+}
 
 const Blocks: CollectionConfig = {
   slug: 'blocks',
+  labels: {
+    singular: { en: 'Block', es: 'Bloque' },
+    plural: { en: 'Blocks', es: 'Bloques' },
+  },
   admin: {
     useAsTitle: 'slug',
-    description: 'Block bank — reusable blocks for Cromatica templates',
-    defaultColumns: ['name', 'category', 'status', 'updatedAt'],
+    description: {
+      en: 'Reusable blocks for Cromatica projects. Each block holds its Payload schema, its React component and the metadata the CLI needs to install it.',
+      es: 'Bloques reutilizables para los proyectos de Cromatica. Cada bloque guarda su schema de Payload, su componente React y la metadata que el CLI necesita para instalarlo.',
+    },
+    defaultColumns: ['label', 'slug', 'category', 'status', 'createdAt'],
+    listSearchableFields: ['slug', 'label'],
     components: {
       edit: {
         beforeDocumentControls: [{ path: '@/components/payload/ViewInBankBtn#default' }],
       },
     },
   },
+  versions: { maxPerDoc: 20 },
   access: {
     read: () => true,
-    create: isAuthenticated,
-    update: isAuthenticated,
+    create: (args) => isAdmin(args) || isDeveloper(args),
+    update: (args) => isAdmin(args) || isDeveloper(args),
     delete: isAdmin,
   },
   hooks: {
@@ -36,7 +76,7 @@ const Blocks: CollectionConfig = {
           throw new ValidationError({
             errors: [
               {
-                message: `The blockTs code must contain a slug field. e.g: slug: '${slugField}'`,
+                message: `The block.ts code must contain a slug field, e.g: slug: '${slugField}'`,
                 path: 'files.blockTs',
               },
             ],
@@ -49,7 +89,7 @@ const Blocks: CollectionConfig = {
           throw new ValidationError({
             errors: [
               {
-                message: `Slug mismatch — the slug field is "${slugField}" but the slug inside blockTs is "${codeSlug}". They must match exactly.`,
+                message: `Slug mismatch: the slug field is "${slugField}" but the slug inside block.ts is "${codeSlug}". They must match exactly.`,
                 path: 'files.blockTs',
               },
             ],
@@ -59,17 +99,23 @@ const Blocks: CollectionConfig = {
         return data
       },
     ],
+    afterChange: [afterChangeRevalidate],
+    afterDelete: [afterDeleteRevalidate],
   },
   fields: [
-    // --- Identidad del bloque ---
+    // --- Block identity ---
     {
       name: 'slug',
       type: 'text',
       required: true,
       unique: true,
+      index: true,
+      label: { en: 'Slug', es: 'Slug' },
       admin: {
-        description:
-          "Block slug — auto-converted to kebab-case. e.g: hero-split, perks-grid. Block slug MUST be the same name in the 'slug' field on the payload schema. ",
+        description: {
+          en: 'Unique identifier, converted to kebab-case automatically (e.g. hero-split, perks-grid). It must match the slug declared inside block.ts and it is the name used in "npx cromatica-cli add block <slug>".',
+          es: 'Identificador único, se convierte a kebab-case automáticamente (ej. hero-split, perks-grid). Debe coincidir con el slug declarado dentro de block.ts y es el nombre que se usa en "npx cromatica-cli add block <slug>".',
+        },
       },
       hooks: {
         beforeValidate: [
@@ -90,16 +136,24 @@ const Blocks: CollectionConfig = {
       type: 'text',
       required: true,
       localized: true,
+      label: { en: 'Name', es: 'Nombre' },
       admin: {
-        description: 'Nombre legible, ej: Travel Cards, Hero Split',
+        description: {
+          en: 'Human-readable name shown on the block cards in the bank (e.g. Travel Cards, Hero Split).',
+          es: 'Nombre legible que se muestra en las cards del bank (ej. Travel Cards, Hero Split).',
+        },
       },
     },
     {
       name: 'description',
       type: 'textarea',
       localized: true,
+      label: { en: 'Description', es: 'Descripción' },
       admin: {
-        description: 'Qué hace este bloque y cuándo usarlo',
+        description: {
+          en: 'What the block renders and when to use it. Mention its layout, key elements and what makes it different from similar blocks. The card shows the first 3 lines.',
+          es: 'Qué renderiza el bloque y cuándo usarlo. Menciona su layout, sus elementos clave y qué lo diferencia de bloques similares. La card muestra las primeras 3 líneas.',
+        },
       },
     },
     ...AuthorField,
@@ -107,64 +161,90 @@ const Blocks: CollectionConfig = {
       name: 'category',
       type: 'select',
       required: true,
-      options: [
-        { label: 'Hero', value: 'hero' },
-        { label: 'Cards', value: 'cards' },
-        { label: 'Perks / Features', value: 'perks' },
-        { label: 'CTA', value: 'cta' },
-        { label: 'Testimonials', value: 'testimonials' },
-        { label: 'Gallery', value: 'gallery' },
-        { label: 'Form', value: 'form' },
-        { label: 'Navigation', value: 'navigation' },
-        { label: 'Footer', value: 'footer' },
-        { label: 'Other', value: 'other' },
-      ],
+      index: true,
+      label: { en: 'Category', es: 'Categoría' },
+      admin: {
+        description: {
+          en: 'Main group the block belongs to. Used to filter the list in the bank.',
+          es: 'Grupo principal al que pertenece el bloque. Se usa para filtrar el listado en el bank.',
+        },
+      },
+      options: toSelectOptions(BLOCK_CATEGORIES),
     },
     {
       name: 'status',
       type: 'select',
       required: true,
-      defaultValue: 'draft',
-      options: [
-        { label: 'Draft', value: 'draft' },
-        { label: 'Stable', value: 'stable' },
-        { label: 'Deprecated', value: 'deprecated' },
-      ],
+      index: true,
+      defaultValue: DEFAULT_BLOCK_STATUS,
+      label: { en: 'Status', es: 'Estado' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: buildStatusDescription('en'),
+          es: buildStatusDescription('es'),
+        },
+      },
+      options: toSelectOptions(BLOCK_STATUSES),
     },
 
-    // --- Código del bloque ---
+    // --- Block code ---
     {
       name: 'files',
       type: 'group',
-      label: 'Block files',
+      label: { en: 'Block files', es: 'Archivos del bloque' },
+      admin: {
+        description: {
+          en: 'Source code the CLI copies into the client project when the block is installed.',
+          es: 'Código fuente que el CLI copia al proyecto del cliente al instalar el bloque.',
+        },
+      },
       fields: [
         {
           name: 'blockTs',
           type: 'code',
-          label: 'block.ts (Payload schema)',
           required: true,
+          label: { en: 'block.ts (Payload schema)', es: 'block.ts (schema de Payload)' },
           admin: {
             language: 'typescript',
-            description: 'Contenido del archivo .block.ts',
+            description: {
+              en: 'Full content of the .block.ts file: the Payload Block config with its fields. Its slug must match the Slug field above.',
+              es: 'Contenido completo del archivo .block.ts: la config del Block de Payload con sus campos. Su slug debe coincidir con el campo Slug de arriba.',
+            },
           },
         },
         {
           name: 'componentTsx',
           type: 'code',
-          label: 'Component.tsx',
           required: true,
+          label: { en: 'Component.tsx (React component)', es: 'Component.tsx (componente React)' },
           admin: {
             language: 'typescript',
-            description: 'Contenido del componente React',
+            description: {
+              en: 'Full content of the React component that renders the block on the frontend.',
+              es: 'Contenido completo del componente React que renderiza el bloque en el frontend.',
+            },
           },
         },
         {
           name: 'mockData',
           type: 'code',
-          label: 'Mock data (JSON)',
+          label: { en: 'Mock data (JSON)', es: 'Datos de ejemplo (JSON)' },
           admin: {
             language: 'json',
-            description: 'Datos de ejemplo para el preview del dashboard',
+            description: {
+              en: 'Sample props as Payload resolves them at runtime (populated uploads and relationships). Used to render the preview in the bank.',
+              es: 'Props de ejemplo tal como Payload las resuelve en runtime (uploads y relaciones pobladas). Se usan para renderizar el preview en el bank.',
+            },
+          },
+          validate: (value) => {
+            if (!value) return true
+            try {
+              JSON.parse(value)
+              return true
+            } catch (e) {
+              return `Invalid JSON: ${(e as Error).message}`
+            }
           },
         },
       ],
@@ -175,20 +255,23 @@ const Blocks: CollectionConfig = {
       name: 'preview',
       type: 'upload',
       relationTo: 'media',
-      label: 'Preview screenshot',
+      label: { en: 'Preview screenshot', es: 'Captura de preview' },
       admin: {
-        description:
-          'Screenshot del bloque renderizado, 4.5 MB max allowed, otherwise use https://squoosh.app/',
+        description: {
+          en: 'Screenshot of the rendered block, shown on its card and detail page. 16:9 works best. Max 4.5 MB; compress larger files with https://squoosh.app/',
+          es: 'Captura del bloque renderizado, se muestra en su card y en su página de detalle. Funciona mejor en 16:9. Máximo 4.5 MB; comprime archivos más pesados con https://squoosh.app/',
+        },
       },
+      filterOptions: { mimeType: { contains: 'image' } },
     },
 
-    // --- Metadata para el CLI ---
+    // --- CLI metadata ---
     ChipsField({
       name: 'dependencies',
-      label: { en: 'NPM Dependencies', es: 'Dependencias NPM' },
+      label: { en: 'NPM dependencies', es: 'Dependencias NPM' },
       description: {
-        en: 'Dependencies the CLI must install when adding this block.',
-        es: 'Dependencias que el CLI debe instalar al agregar este bloque.',
+        en: 'Packages the CLI installs in the client project when adding this block. Use the exact npm name, optionally with a version (e.g. framer-motion, swiper@11). Press Enter ↵ to add each one.',
+        es: 'Paquetes que el CLI instala en el proyecto del cliente al agregar este bloque. Usa el nombre exacto de npm, opcionalmente con versión (ej. framer-motion, swiper@11). Presiona Enter ↵ para agregar cada uno.',
       },
       placeholder: 'e.g: framer-motion',
     }),
@@ -196,8 +279,8 @@ const Blocks: CollectionConfig = {
       name: 'tags',
       label: { en: 'Tags', es: 'Tags' },
       description: {
-        en: 'Tags to help categorize and filter this block. Hit Enter ↵ to add a new tag.',
-        es: 'Tags para categorizar y filtrar este bloque. Presiona Enter ↵ para agregar un nuevo tag.',
+        en: 'Free keywords to find this block beyond its category (e.g. animation, dark-mode, carousel). Press Enter ↵ to add each one.',
+        es: 'Palabras clave libres para encontrar este bloque más allá de su categoría (ej. animation, dark-mode, carousel). Presiona Enter ↵ para agregar cada una.',
       },
       placeholder: 'e.g: animation, dark-mode',
     }),

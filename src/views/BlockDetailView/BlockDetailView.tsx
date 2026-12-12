@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { cn } from '@/utils/styles'
+import { ImageBrokenIcon } from '@phosphor-icons/react'
 import { useTranslations } from '@/hooks/useTranslations'
 import LayoutContainer from '@/components/atoms/LayoutContainer'
 import Typography from '@/components/atoms/Typography'
@@ -104,7 +105,7 @@ export default function BlockDetailView({ block, locale }: BlockDetailViewProps)
             />
           </div>
         </PageHeader>
-        <div className="w-full flex items-center justify-between">
+        <div className="w-full flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2">
             <Typography
               text={t.createdBy}
@@ -126,17 +127,20 @@ export default function BlockDetailView({ block, locale }: BlockDetailViewProps)
             />
           </div>
         </div>
-        {!imageLoaded && (
-          <div className="relative w-full h-full hoverflow-hidden flex items-center justify-center">
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-6 h-6 border-2 border-neutral-600 border-t-primary-500 rounded-full animate-spin" />
-            </div>
-          </div>
-        )}
 
         {/* ── Preview ──────────────────────────────────────────────── */}
-        {preview?.url && (
-          <div className="relative w-full overflow-hidden flex items-center justify-center">
+        {preview?.url ? (
+          <div
+            className={cn(
+              'relative w-full overflow-hidden flex items-center justify-center',
+              !imageLoaded && 'min-h-56',
+            )}
+          >
+            {!imageLoaded && (
+              <div className="absolute inset-0 flex items-center justify-center bg-white border-[1.5px] border-neutral-900 dark:bg-neutral-100/5 dark:backdrop-blur-xs">
+                <div className="w-6 h-6 border-2 border-neutral-600 border-t-primary-500 rounded-full animate-spin" />
+              </div>
+            )}
             <Image
               src={preview.url}
               alt={block.label as string}
@@ -149,6 +153,22 @@ export default function BlockDetailView({ block, locale }: BlockDetailViewProps)
                 imageLoaded ? 'opacity-100' : 'opacity-0',
               )}
             />
+          </div>
+        ) : (
+          <div className="w-full min-h-56 flex flex-col items-center justify-center gap-3 px-6 text-center bg-white border-[1.5px] border-neutral-900 dark:bg-neutral-100/5 dark:backdrop-blur-xs">
+            <ImageBrokenIcon size={36} className="text-neutral-600 dark:text-neutral-700" />
+            <div className="flex flex-col gap-1 items-center">
+              <Typography
+                text={t.noPreview}
+                variant="label5"
+                className="text-neutral-300 dark:text-neutral-900"
+              />
+              <Typography
+                text={t.noPreviewHint}
+                variant="label6"
+                className="text-neutral-600 dark:text-neutral-800"
+              />
+            </div>
           </div>
         )}
 
@@ -215,15 +235,15 @@ export default function BlockDetailView({ block, locale }: BlockDetailViewProps)
         </div>
 
         {/* ── Code tabs ────────────────────────────────────────────── */}
-        <div className="flex flex-col">
-          <div className="flex items-center justify-between border-b border-neutral-800 dark:border-neutral-300 py-2">
-            <div>
+        <div className="flex flex-col gap-4 pt-3">
+          <div className="flex items-end justify-between">
+            <div className="flex flex-col sm:flex-row items-start gap-3">
               {TABS.map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={cn(
-                    'px-4 py-2 text-xs font-tertiary transition-colors cursor-pointer border-b-2 -mb-px',
+                    'px-1 sm:px-3 lg:px-4 py-2 text-xs font-bold font-tertiary transition-colors cursor-pointer border-b-2 -mb-px',
                     activeTab === tab
                       ? 'border-primary-500 text-primary-500'
                       : 'border-transparent text-neutral-500 dark:text-neutral-600 hover:text-neutral-100 dark:hover:text-neutral-900',

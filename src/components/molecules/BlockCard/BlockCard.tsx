@@ -15,13 +15,15 @@ import { cn } from '@/utils/styles'
 import { useTranslations } from '@/hooks/useTranslations'
 import translations from './translations.json'
 import { Chip, type ChipVariant } from '@/components/atoms/Chip'
+import type { BlockStatus } from '@/catalogs/blocks'
+import { BLOCK_CATEGORIES, BLOCK_STATUSES } from '@/catalogs/blocks'
 
 interface BlockCardProps {
   block: BlockCardData
   locale: LocaleCode
 }
 
-const STATUS_VARIANTS: Record<string, ChipVariant> = {
+const STATUS_VARIANTS: Record<BlockStatus, ChipVariant> = {
   stable: 'success',
   draft: 'warning',
   deprecated: 'danger',
@@ -32,6 +34,11 @@ export default function BlockCard({ block, locale }: BlockCardProps) {
   const preview = block.preview as Media | null
   const installCommand = `npx cromatica-cli add block ${block.slug}`
   const [imageLoaded, setImageLoaded] = useState(false)
+
+  const categoryLabel =
+    BLOCK_CATEGORIES.find((c) => c.value === block.category)?.label[locale] ?? block.category
+  const statusLabel =
+    BLOCK_STATUSES.find((s) => s.value === block.status)?.label[locale] ?? block.status
 
   const handleCopy = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -47,8 +54,8 @@ export default function BlockCard({ block, locale }: BlockCardProps) {
     >
       {/* Header — category + status */}
       <CardHeader className="w-full px-0 py-0">
-        <Chip label={block.category as string} />
-        <Chip label={block.status as string} variant={STATUS_VARIANTS[block.status as string]} />
+        <Chip label={categoryLabel} />
+        <Chip label={statusLabel} variant={STATUS_VARIANTS[block.status as BlockStatus]} />
       </CardHeader>
 
       {/* Body — label + description */}

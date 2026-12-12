@@ -1,7 +1,7 @@
 import path from 'path'
 import { fileURLToPath } from 'url'
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isAuthenticated } from '@/hooks/useAuth'
+import { isAdmin, isDeveloper } from '@/hooks/useAuth'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -18,12 +18,20 @@ const sanitizeFilename = (name: string): string => {
   return `${sanitized}${ext.toLowerCase()}`
 }
 
+const WEBP_OPTIONS = {
+  quality: 90,
+  alphaQuality: 100,
+  smartSubsample: true,
+  nearLossless: true,
+  effort: 5,
+}
+
 const Media: CollectionConfig = {
   slug: 'media',
   access: {
     read: () => true,
-    create: isAuthenticated,
-    update: isAuthenticated,
+    create: (args) => isAdmin(args) || isDeveloper(args),
+    update: (args) => isAdmin(args) || isDeveloper(args),
     delete: isAdmin,
   },
   folders: true,
@@ -61,14 +69,31 @@ const Media: CollectionConfig = {
     adminThumbnail: 'thumbnail',
     focalPoint: true,
     mimeTypes: ['image/*', 'video/*'],
+    formatOptions: {
+      format: 'webp',
+      options: WEBP_OPTIONS,
+    },
+
     imageSizes: [
-      { name: 'thumbnail', width: 300 },
-      { name: 'square', width: 500, height: 500 },
-      { name: 'small', width: 600 },
-      { name: 'medium', width: 900 },
-      { name: 'large', width: 1400 },
-      { name: 'xlarge', width: 1920 },
-      { name: 'og', width: 1200, height: 630, crop: 'center' },
+      { name: 'thumbnail', width: 300, formatOptions: { format: 'webp', options: WEBP_OPTIONS } },
+      {
+        name: 'square',
+        width: 500,
+        height: 500,
+        formatOptions: { format: 'webp', options: WEBP_OPTIONS },
+      },
+      { name: 'small', width: 600, formatOptions: { format: 'webp', options: WEBP_OPTIONS } },
+      { name: 'medium', width: 900, formatOptions: { format: 'webp', options: WEBP_OPTIONS } },
+      { name: 'large', width: 1400, formatOptions: { format: 'webp', options: WEBP_OPTIONS } },
+      { name: 'xlarge', width: 1920, formatOptions: { format: 'webp', options: WEBP_OPTIONS } },
+      { name: 'xxlarge', width: 2560, formatOptions: { format: 'webp', options: WEBP_OPTIONS } },
+      {
+        name: 'og',
+        width: 1200,
+        height: 630,
+        crop: 'center',
+        formatOptions: { format: 'webp', options: WEBP_OPTIONS },
+      },
     ],
     handlers: [
       async (req) => {

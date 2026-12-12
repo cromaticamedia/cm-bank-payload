@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import AuthorField from '@/fields/author'
-import { isAuthenticated, isAdmin } from '@/hooks/useAuth'
+import { isAdmin, isAuthenticated, isDeveloper } from '@/hooks/useAuth'
 
 const Templates: CollectionConfig = {
   slug: 'templates',
@@ -10,9 +10,10 @@ const Templates: CollectionConfig = {
     defaultColumns: ['name', 'author', 'tier', 'status', 'updatedAt'],
   },
   access: {
+    admin: isAuthenticated,
     read: () => true,
-    create: isAuthenticated,
-    update: isAuthenticated,
+    create: (args) => isAdmin(args) || isDeveloper(args),
+    update: (args) => isAdmin(args) || isDeveloper(args),
     delete: isAdmin,
   },
   fields: [

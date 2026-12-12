@@ -1,8 +1,7 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { cache } from 'react'
-
-const PUBLIC_STATUSES = ['stable', 'draft', 'deprecated']
+import { PUBLIC_BLOCK_STATUSES } from '@/catalogs/blocks'
 
 const cardSelect = {
   slug: true,
@@ -16,7 +15,7 @@ const cardSelect = {
   authorName: true,
 } as const
 
-const publicWhere = { status: { in: PUBLIC_STATUSES } }
+const publicWhere = { status: { in: PUBLIC_BLOCK_STATUSES } }
 
 export const queryBlocks = cache(async () => {
   const payload = await getPayload({ config: configPromise })

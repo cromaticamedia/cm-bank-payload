@@ -128,7 +128,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Block bank — reusable blocks for Cromatica templates
+ * Reusable blocks for Cromatica projects. Each block holds its Payload schema, its React component and the metadata the CLI needs to install it.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "blocks".
@@ -136,15 +136,15 @@ export interface UserAuthOperations {
 export interface Block {
   id: number;
   /**
-   * Block slug — auto-converted to kebab-case. e.g: hero-split, perks-grid. Block slug MUST be the same name in the 'slug' field on the payload schema.
+   * Unique identifier, converted to kebab-case automatically (e.g. hero-split, perks-grid). It must match the slug declared inside block.ts and it is the name used in "npx cromatica-cli add block <slug>".
    */
   slug: string;
   /**
-   * Nombre legible, ej: Travel Cards, Hero Split
+   * Human-readable name shown on the block cards in the bank (e.g. Travel Cards, Hero Split).
    */
   label: string;
   /**
-   * Qué hace este bloque y cuándo usarlo
+   * What the block renders and when to use it. Mention its layout, key elements and what makes it different from similar blocks. The card shows the first 3 lines.
    */
   description?: string | null;
   authorType?: ('registered' | 'external') | null;
@@ -153,6 +153,9 @@ export interface Block {
    * Nombre del autor si no está registrado en Payload
    */
   authorName?: string | null;
+  /**
+   * Main group the block belongs to. Used to filter the list in the bank.
+   */
   category:
     | 'hero'
     | 'cards'
@@ -164,31 +167,37 @@ export interface Block {
     | 'navigation'
     | 'footer'
     | 'other';
+  /**
+   * Draft: In progress, not ready for client projects. Stable: Tested and ready to install. Deprecated: Kept for existing projects, do not use in new ones.
+   */
   status: 'draft' | 'stable' | 'deprecated';
+  /**
+   * Source code the CLI copies into the client project when the block is installed.
+   */
   files: {
     /**
-     * Contenido del archivo .block.ts
+     * Full content of the .block.ts file: the Payload Block config with its fields. Its slug must match the Slug field above.
      */
     blockTs: string;
     /**
-     * Contenido del componente React
+     * Full content of the React component that renders the block on the frontend.
      */
     componentTsx: string;
     /**
-     * Datos de ejemplo para el preview del dashboard
+     * Sample props as Payload resolves them at runtime (populated uploads and relationships). Used to render the preview in the bank.
      */
     mockData?: string | null;
   };
   /**
-   * Screenshot del bloque renderizado, 4.5 MB max allowed, otherwise use https://squoosh.app/
+   * Screenshot of the rendered block, shown on its card and detail page. 16:9 works best. Max 4.5 MB; compress larger files with https://squoosh.app/
    */
   preview?: (number | null) | Media;
   /**
-   * Dependencies the CLI must install when adding this block.
+   * Packages the CLI installs in the client project when adding this block. Use the exact npm name, optionally with a version (e.g. framer-motion, swiper@11). Press Enter ↵ to add each one.
    */
   dependencies?: string[] | null;
   /**
-   * Tags to help categorize and filter this block. Hit Enter ↵ to add a new tag.
+   * Free keywords to find this block beyond its category (e.g. animation, dark-mode, carousel). Press Enter ↵ to add each one.
    */
   tags?: string[] | null;
   updatedAt: string;
@@ -287,6 +296,14 @@ export interface Media {
       filename?: string | null;
     };
     xlarge?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    xxlarge?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -634,6 +651,16 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
         xlarge?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        xxlarge?:
           | T
           | {
               url?: T;

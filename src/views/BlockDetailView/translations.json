@@ -15,7 +15,9 @@
     "dependencies": "Dependencies",
     "tags": "Tags",
     "noDependencies": "No dependencies",
-    "noTags": "No tags"
+    "noTags": "No tags",
+    "noPreview": "This block has no preview assigned",
+    "noPreviewHint": "Upload a screenshot from the admin panel to show it here."
   },
   "es": {
     "tagline": "Block Bank",
@@ -33,6 +35,8 @@
     "dependencies": "Dependencias",
     "tags": "Tags",
     "noDependencies": "Sin dependencias",
-    "noTags": "Sin tags"
+    "noTags": "Sin tags",
+    "noPreview": "Este bloque no tiene una preview asignada",
+    "noPreviewHint": "Sube una captura desde el panel de administración para mostrarla aquí."
   }
 }

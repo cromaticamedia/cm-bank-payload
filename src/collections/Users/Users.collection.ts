@@ -1,14 +1,14 @@
 import type { CollectionConfig } from 'payload'
 import { ROLES, type Role } from '@/catalogs/roles'
-import { isAdmin, isAuthenticated } from '@/hooks/useAuth'
+import { isAdmin, isAuthenticated, isAdminOrSelf, isAdminField } from '@/hooks/useAuth'
 
 const Users: CollectionConfig = {
   slug: 'users',
   access: {
-    admin: isAdmin,
+    admin: isAuthenticated,
     create: isAdmin,
-    read: isAdmin,
-    update: isAdmin,
+    read: isAuthenticated,
+    update: isAdminOrSelf,
     delete: isAdmin,
   },
   labels: {
