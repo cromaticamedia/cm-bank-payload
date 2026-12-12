@@ -2,6 +2,7 @@ import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
   CollectionConfig,
+  PayloadRequest,
 } from 'payload'
 import { ValidationError } from 'payload'
 import { revalidatePath } from 'next/cache'
@@ -35,6 +36,21 @@ const afterDeleteRevalidate: CollectionAfterDeleteHook = ({ doc, req }) => {
   return doc
 }
 
+/**
+ * Absolute URL of this app as the admin sees it. Payload posts live-preview messages with the
+ * preview URL as the target origin, so it cannot be relative.
+ */
+const getRequestOrigin = (req: PayloadRequest): string => {
+  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host')
+  if (host) {
+    const proto =
+      req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() ??
+      (/^(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/.test(host) ? 'http' : 'https')
+    return `${proto}://${host}`
+  }
+  return process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+}
+
 const Blocks: CollectionConfig = {
   slug: 'blocks',
   labels: {
@@ -49,6 +65,18 @@ const Blocks: CollectionConfig = {
     },
     defaultColumns: ['label', 'slug', 'category', 'status', 'createdAt'],
     listSearchableFields: ['slug', 'label'],
+    livePreview: {
+      // Renders the stored Component.tsx with the mock JSON, updating as the form changes.
+      url: ({ data, req }) =>
+        data?.id
+          ? `${getRequestOrigin(req)}/block-preview/${data.id}?locale=${req.locale ?? 'en'}`
+          : null,
+      breakpoints: [
+        { label: 'Mobile', name: 'mobile', width: 375, height: 667 },
+        { label: 'Tablet', name: 'tablet', width: 768, height: 1024 },
+        { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
+      ],
+    },
     components: {
       edit: {
         beforeDocumentControls: [{ path: '@/components/payload/ViewInBankBtn#default' }],

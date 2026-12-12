@@ -49,5 +49,5 @@ export default function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next|api|admin|favicon\\.ico|robots\\.txt|sitemap\\.xml|.*\\..*).*)'],
+  matcher: ['/((?!_next|api|admin|block-preview|favicon\\.ico|robots\\.txt|sitemap\\.xml|.*\\..*).*)'],
 }
