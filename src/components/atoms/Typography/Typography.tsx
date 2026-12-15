@@ -44,22 +44,19 @@ const Typography = ({
   const commonClass = 'w-fit'
   const variants = {
     label1: [
-      'text-size-8 md:text-size-9 lg:text-size-11 xl:text-size-12',
+      'text-size-9 sm:text-size-9 md:text-size-10 lg:text-size-11 xl:text-size-12',
       'leading-1 md:leading-14 lg:leading-15 xl:leading-20',
     ].join(' '),
     label2: [
-      'text-size-7 md:text-size-8 lg:text-size-10 xl:text-size-11',
+      'text-size-7 md:text-size-8 lg:text-size-8 xl:text-size-9',
       'leading-10 lg:leading-2',
     ].join(' '),
-    label3: ['text-size-5 sm:text-size-6 md:text-size-7', 'leading-4'].join(' '),
+    label3: ['text-size-4 sm:text-size-5', 'leading-4'].join(' '),
     label4: ['text-size-3 md:text-size-4 lg:text-size-5', 'leading-6'].join(' '),
-    label5: [
-      'text-size-2 sm:text-size-3 md:text-size-3 lg:text-size-3 xl:text-size-3',
-      'leading-6 lg:leading-5',
-    ].join(' '),
-    label6: ['text-size-2 sm:text-size-3 lg:text-size-3', 'leading-5 lg:leading-6'].join(' '),
+    label5: ['text-size-2 sm:text-size-3 xl:text-size-4', 'leading-6 lg:leading-5'].join(' '),
+    label6: ['text-size-1 sm:text-size-2', 'leading-5 lg:leading-6'].join(' '),
     link1: ['text-size-2 lg:text-[15px] xl:text-size-3', 'leading-5 lg:leading-6'].join(' '),
-    p: ['text-size-2 md:text-size-3 lg:text-size-4 xl:text-size-5', 'leading-5 md:leading-6'].join(
+    p: ['text-size-1 md:text-size-2 lg:text-size-1 xl:text-size-1', 'leading-5 md:leading-6'].join(
       ' ',
     ),
     span: ['text-[10px] sm:text-size-1 sm:text-md', 'leading-3 sm:leading-5'].join(' '),

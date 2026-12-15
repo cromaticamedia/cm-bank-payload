@@ -71,10 +71,9 @@ const BlocksView = ({ locale, blocks, currentPage }: BlocksViewProps) => {
   const subtitle = `${totalDocs} ${totalDocs === 1 ? t.subtitle_one : t.subtitle_many}`
 
   return (
-    <main className="flex flex-col py-6">
-      <LayoutContainer className="py-2">
+    <main className="flex flex-col">
+      <LayoutContainer>
         {/* ── Header + Actions ─────────────────────────────────── */}
-        {/* <div className="flex items-start justify-between gap-4"> */}
         <PageHeader tagline={t.tagline} title={t.title} subtitle={subtitle}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

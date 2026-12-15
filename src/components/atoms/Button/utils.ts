@@ -1,7 +1,7 @@
 export const getTypoSize = (size: string) => {
   switch (size) {
     case 'sm':
-      return 'label6'
+      return 'label5'
     case 'md':
       return 'label5'
     case 'lg':

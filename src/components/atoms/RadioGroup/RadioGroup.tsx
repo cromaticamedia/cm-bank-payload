@@ -67,7 +67,7 @@ const RadioGroup = ({
             htmlFor={`${name}-${option.value}`}
             className={cn(
               'flex items-start gap-3 p-3 border cursor-pointer transition-colors',
-              'border-neutral-800 dark:border-neutral-700/50',
+              'border-neutral-800 dark:border-neutral-700/50 backdrop-blur-xs',
               'hover:border-primary-500/50 hover:bg-neutral-800/50 dark:hover:bg-neutral-300/30',
               fieldValue === option.value && 'border-primary-500/70 bg-primary-500/5',
               option.disabled && 'opacity-50 cursor-not-allowed',

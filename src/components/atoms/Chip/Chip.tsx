@@ -99,7 +99,7 @@ const Chip = ({
       {!avatar && Icon && <Icon size={iconSize} className="shrink-0" />}
 
       {/* Label */}
-      <Typography text={label} variant="label6" className="leading-none font-medium font-body" />
+      <Typography text={label} variant="p" className="leading-none font-medium font-body" />
 
       {/* Dismiss */}
       {dismissible && (

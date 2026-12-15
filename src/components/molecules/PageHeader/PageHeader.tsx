@@ -25,7 +25,7 @@ const PageHeader = ({
   getBackLabel,
 }: PageHeaderProps) => {
   return (
-    <div className={cn('flex flex-col gap-3 leading pt-2 sm:pt-4 lg:pt-7 w-full', className)}>
+    <div className={cn('flex flex-col gap-4 leading pt-2 sm:pt-4 lg:pt-8 w-full', className)}>
       {getBackLink && (
         <NavLink
           href={getBackLink}

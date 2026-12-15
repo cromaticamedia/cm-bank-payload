@@ -292,7 +292,7 @@ const ConfiguratorForm = ({ locale }: ConfiguratorFormProps) => {
                         variant={isActive ? 'success' : 'outlined'}
                         dismissible={isActive && (locales?.length ?? 0) > 1}
                         onDismiss={() => handleLocaleToggle(code)}
-                        className="w-full justify-center"
+                        className="w-full justify-center py-4 lg:py-5"
                       />
                     </div>
                   )

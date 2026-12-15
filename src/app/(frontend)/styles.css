@@ -107,11 +107,13 @@
   --font-tertiary: var(--project-font-tertiary), sans-serif;
   --font-body: var(--project-font-body), system-ui, sans-serif;
 
-  --text-size-10: 80px;
-  --text-size-9: 64px;
-  --text-size-8: 55px;
-  --text-size-7: 48px;
-  --text-size-6: 32px;
+  --text-size-12: 64px;
+  --text-size-11: 55px;
+  --text-size-10: 48px;
+  --text-size-9: 42px;
+  --text-size-8: 36px;
+  --text-size-7: 28px;
+  --text-size-6: 24px;
   --text-size-5: 20px;
   --text-size-4: 18px;
   --text-size-3: 16px;
