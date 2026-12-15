@@ -27,7 +27,7 @@ const TemplatesView = ({ locale, templates }: TemplateListProps) => {
   return (
     <main>
       <LayoutContainer>
-        <PageHeader tagline={t.eyebrow} title={t.title} subtitle={subtitle} />
+        <PageHeader tagline={t.tagline} title={t.title} subtitle={subtitle} />
 
         {templates.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-32 gap-4">

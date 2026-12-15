@@ -82,7 +82,7 @@ const Switch = ({
     <div className={cn('flex flex-col gap-1.5', className)}>
       <div className="flex items-center justify-between gap-4">
         {(label || description) && (
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-2">
             {label && (
               <label
                 htmlFor={name}

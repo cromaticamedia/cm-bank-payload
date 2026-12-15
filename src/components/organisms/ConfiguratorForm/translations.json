@@ -7,7 +7,7 @@
       "theme": "Theme",
       "menus": "Menus",
       "collections": "Collections",
-      "crm": "CRM Connection"
+      "crm": "CRM"
     },
     "project": {
       "nameLabel": "Project name",
@@ -128,7 +128,7 @@
       "layout": "Layout",
       "menus": "Menús",
       "collections": "Colecciones",
-      "crm": "Conexión CRM"
+      "crm": "CRM"
     },
     "project": {
       "nameLabel": "Nombre del proyecto",
@@ -219,7 +219,7 @@
       "ourTeamPathDescription": "Ruta URL generada automáticamente basada en el nombre personalizado"
     },
     "crm": {
-      "providerLabel": "Proveedor CRM",
+      "providerLabel": "Proveedores",
       "providers": {
         "none": { "label": "Ninguno", "description": "Sin integración CRM" },
         "brevo": {

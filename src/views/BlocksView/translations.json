@@ -1,6 +1,6 @@
 {
   "en": {
-    "eyebrow": "Block Bank",
+    "tagline": "Block Bank",
     "title": "Blocks",
     "subtitle_one": "block available.",
     "subtitle_many": "total blocks available.",
@@ -15,7 +15,7 @@
     "refresh": "Refresh"
   },
   "es": {
-    "eyebrow": "Banco de Bloques",
+    "tagline": "Banco de Bloques",
     "title": "Bloques",
     "subtitle_one": "bloque disponible.",
     "subtitle_many": "bloques disponibles.",

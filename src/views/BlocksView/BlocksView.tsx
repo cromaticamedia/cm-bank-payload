@@ -16,13 +16,19 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from '@/components/atoms/DropDown/DropDown'
-import { StackPlusIcon, ArrowClockwiseIcon } from '@phosphor-icons/react'
+import {
+  StackPlusIcon,
+  ArrowClockwiseIcon,
+  CaretLeftIcon,
+  CaretRightIcon,
+} from '@phosphor-icons/react'
 import { Button } from '@/components/atoms/Button'
 import { useTranslations } from '@/hooks/useTranslations'
 import { BLOCKS_PER_PAGE } from '@/catalogs/blocks'
 import type { LocaleCode } from '@/config/locales'
 import type { queryBlocks } from '@/queries/blocks'
 import translations from './translations.json'
+import { cn } from '@/utils/styles'
 
 type BlocksList = Awaited<ReturnType<typeof queryBlocks>>
 
@@ -65,44 +71,45 @@ const BlocksView = ({ locale, blocks, currentPage }: BlocksViewProps) => {
   const subtitle = `${totalDocs} ${totalDocs === 1 ? t.subtitle_one : t.subtitle_many}`
 
   return (
-    <main>
-      <LayoutContainer>
+    <main className="flex flex-col py-6">
+      <LayoutContainer className="py-2">
         {/* ── Header + Actions ─────────────────────────────────── */}
-        <div className="flex items-start justify-between gap-4 ">
-          <PageHeader tagline={t.eyebrow} title={t.title} subtitle={subtitle}>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button iconVariant="outlined" iconSize="sm" icon="DotsThreeVerticalIcon" isIcon />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{t.actions}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/admin/collections/blocks/create"
-                    target="_blank"
-                    className="flex items-center gap-2"
-                  >
-                    <StackPlusIcon size={14} />
-                    {t.addBlock}
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => {
-                    startLoading()
-                    router.refresh()
-                    setTimeout(() => stopLoading(), 1500)
-                  }}
+        {/* <div className="flex items-start justify-between gap-4"> */}
+        <PageHeader tagline={t.tagline} title={t.title} subtitle={subtitle}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button iconVariant="outlined" iconSize="sm" icon="DotsThreeVerticalIcon" isIcon />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>{t.actions}</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link
+                  href="/admin/collections/blocks/create"
+                  target="_blank"
                   className="flex items-center gap-2"
                 >
-                  <ArrowClockwiseIcon size={14} />
-                  {t.refresh}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </PageHeader>
-        </div>
-
+                  <StackPlusIcon size={14} />
+                  {t.addBlock}
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  startLoading()
+                  router.refresh()
+                  setTimeout(() => stopLoading(), 1500)
+                }}
+                className="flex items-center gap-2"
+              >
+                <ArrowClockwiseIcon size={14} />
+                {t.refresh}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </PageHeader>
+        {/* </div> */}
+      </LayoutContainer>
+      <LayoutContainer className="py-2 w-full mx-0 sm:w-[95%] sm:mx-auto">
         {totalDocs === 0 ? (
           <div className="flex flex-col items-center justify-center py-32 gap-6 text-center">
             <div className="flex items-center justify-center w-30 h-30 bg-neutral-900 dark:bg-neutral-300/50 border border-neutral-800 dark:border-neutral-700/50 text-6xl">
@@ -130,21 +137,26 @@ const BlocksView = ({ locale, blocks, currentPage }: BlocksViewProps) => {
             </div>
 
             {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-3 pb-4 pt-5">
+              <div className="flex items-center justify-center gap-6 pb-4 pt-5">
                 <PaginationLink
+                  isPrevious
                   href={pageHref(currentPage - 1)}
                   disabled={!hasPrevPage}
                   label={t.prevPage}
                 />
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                  <PaginationLink
-                    key={p}
-                    href={pageHref(p)}
-                    label={String(p)}
-                    active={p === currentPage}
-                  />
-                ))}
+                <div className="flex items-center justify-center gap-2 sm:gap-3">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                    <PaginationLink
+                      isNumber
+                      key={p}
+                      href={pageHref(p)}
+                      label={String(p)}
+                      active={p === currentPage}
+                    />
+                  ))}
+                </div>
                 <PaginationLink
+                  isNext
                   href={pageHref(currentPage + 1)}
                   disabled={!hasNextPage}
                   label={t.nextPage}
@@ -162,31 +174,83 @@ function PaginationLink({
   href,
   label,
   active,
-  disabled,
+  disabled = false,
+  isPrevious = false,
+  isNext = false,
+  isNumber = false,
 }: {
   href: string
   label: string
   active?: boolean
   disabled?: boolean
+  isPrevious?: boolean
+  isNext?: boolean
+  isNumber?: boolean
 }) {
   if (disabled) {
     return (
-      <span className="w-fit px-3 h-9 flex items-center justify-center text-sm font-mono text-neutral-700 dark:text-neutral-600 cursor-not-allowed font-tertiary">
-        {label}
-      </span>
+      <section
+        className={cn('w-auto flex items-center justify-center gap-2 h-9', {
+          'px-3': isPrevious || isNext,
+        })}
+      >
+        {isPrevious && (
+          <CaretLeftIcon
+            size={16}
+            weight="bold"
+            className="text-neutral-700 dark:text-neutral-600"
+          />
+        )}
+        <span className="hidden sm:flex items-center justify-center text-sm text-neutral-700 dark:text-neutral-600 cursor-not-allowed font-tertiary">
+          {label}
+        </span>
+        {isNext && (
+          <CaretRightIcon
+            size={16}
+            weight="bold"
+            className="text-neutral-700 dark:text-neutral-600"
+          />
+        )}
+      </section>
     )
   }
 
   return (
     <NavLink
       href={href}
-      className={`w-fit px-3 min-w-9 h-9 flex items-center justify-center text-sm font-mono font-tertiary transition-colors ${
-        active
-          ? 'bg-primary-600 text-white'
-          : 'text-neutral-400 dark:text-neutral-700 hover:bg-neutral-800 dark:hover:bg-neutral-300 hover:text-neutral-100 dark:hover:text-neutral-900'
-      }`}
+      className={cn(
+        'w-auto flex items-center justify-center gap-2  hover:bg-primary-600 dark:hover:bg-extra-100 h-9 transition-colors duration-200 group',
+        {
+          'px-3': isPrevious || isNext,
+        },
+      )}
     >
-      {label}
+      {isPrevious && (
+        <CaretLeftIcon
+          size={16}
+          weight="bold"
+          className="text-black dark:text-white dark:group-hover:text-black"
+        />
+      )}
+      <span
+        className={cn(
+          'hidden sm:flex w-fit items-center justify-center text-sm font-tertiary transition-colors dark:group-hover:text-black',
+          {
+            'bg-primary-600 text-white dark:bg-extra-100 dark:text-black': active,
+            'text-black dark:text-white': !active,
+            'flex sm:flex px-3 min-w-9 h-9 font-bold dark:group-hover:text-black': isNumber,
+          },
+        )}
+      >
+        {label}
+      </span>
+      {isNext && (
+        <CaretRightIcon
+          size={16}
+          weight="bold"
+          className="text-black dark:text-white dark:group-hover:text-black"
+        />
+      )}
     </NavLink>
   )
 }

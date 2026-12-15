@@ -15,20 +15,14 @@ import type { LocaleCode } from '@/config/locales'
 import type { Media, User } from '@/payload-types'
 import type { queryBlockBySlug } from '@/queries/blocks'
 import translations from './translations.json'
-
-import { Chip, type ChipVariant } from '@/components/atoms/Chip'
+import { BLOCK_CATEGORIES, BLOCK_STATUSES, BlockStatus, STATUS_VARIANTS } from '@/catalogs/blocks'
+import { Chip } from '@/components/atoms/Chip'
 
 type Block = NonNullable<Awaited<ReturnType<typeof queryBlockBySlug>>>
 
 interface BlockDetailViewProps {
   block: Block
   locale: LocaleCode
-}
-
-const STATUS_VARIANTS: Record<string, ChipVariant> = {
-  stable: 'success',
-  draft: 'warning',
-  deprecated: 'danger',
 }
 
 const TABS = ['component', 'schema', 'mock'] as const
@@ -57,6 +51,11 @@ export default function BlockDetailView({ block, locale }: BlockDetailViewProps)
       day: 'numeric',
     },
   )
+
+  const categoryLabel =
+    BLOCK_CATEGORIES.find((c) => c.value === block.category)?.label[locale] ?? block.category
+  const statusLabel =
+    BLOCK_STATUSES.find((s) => s.value === block.status)?.label[locale] ?? block.status
 
   const tabContent: Record<Tab, { code: string; filename: string }> = {
     component: {
@@ -98,11 +97,8 @@ export default function BlockDetailView({ block, locale }: BlockDetailViewProps)
           subtitle={block.description as string}
         >
           <div className="flex items-center gap-2">
-            <Chip label={block.category as string} />
-            <Chip
-              label={block.status as string}
-              variant={STATUS_VARIANTS[block.status as string]}
-            />
+            <Chip label={categoryLabel} />
+            <Chip label={statusLabel} variant={STATUS_VARIANTS[block.status as BlockStatus]} />
           </div>
         </PageHeader>
         <div className="w-full flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">

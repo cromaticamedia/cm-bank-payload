@@ -247,7 +247,7 @@ const ConfiguratorForm = ({ locale }: ConfiguratorFormProps) => {
           <section className="flex flex-col gap-4">
             <Typography
               text={t.sections.project}
-              variant="span"
+              variant="label6"
               className="text-primary-500 font-mono uppercase tracking-widest"
             />
             <Input
@@ -269,7 +269,7 @@ const ConfiguratorForm = ({ locale }: ConfiguratorFormProps) => {
           <section className="flex flex-col gap-4">
             <Typography
               text={t.sections.languages}
-              variant="span"
+              variant="label6"
               className="text-primary-500 font-mono uppercase tracking-widest"
             />
             <div className="flex flex-col gap-2">
@@ -322,7 +322,7 @@ const ConfiguratorForm = ({ locale }: ConfiguratorFormProps) => {
           <section className="flex flex-col gap-4">
             <Typography
               text={t.sections.theme}
-              variant="span"
+              variant="label6"
               className="text-primary-500 font-mono uppercase tracking-widest"
             />
             <Switch
@@ -336,7 +336,7 @@ const ConfiguratorForm = ({ locale }: ConfiguratorFormProps) => {
           <section className="flex flex-col gap-4">
             <Typography
               text={t.sections.layout}
-              variant="span"
+              variant="label6"
               className="text-primary-500 font-mono uppercase tracking-widest"
             />
             <RadioGroup name="layoutWidth" label={t.layout.widthLabel} options={layoutOptions} />
@@ -346,7 +346,7 @@ const ConfiguratorForm = ({ locale }: ConfiguratorFormProps) => {
           <section className="flex flex-col gap-4">
             <Typography
               text={t.sections.menus}
-              variant="span"
+              variant="label6"
               className="text-primary-500 font-mono uppercase tracking-widest"
             />
             <Switch
@@ -366,7 +366,7 @@ const ConfiguratorForm = ({ locale }: ConfiguratorFormProps) => {
           <section className="flex flex-col gap-4">
             <Typography
               text={t.sections.collections}
-              variant="span"
+              variant="label6"
               className="text-primary-500 font-mono uppercase tracking-widest"
             />
 
@@ -431,7 +431,7 @@ const ConfiguratorForm = ({ locale }: ConfiguratorFormProps) => {
           <section className="flex flex-col gap-4">
             <Typography
               text={t.sections.crm}
-              variant="span"
+              variant="label6"
               className="text-primary-500 font-mono uppercase tracking-widest"
             />
             <RadioGroup name="crmProvider" label={t.crm.providerLabel} options={crmOptions} />

@@ -1,6 +1,6 @@
 {
   "en": {
-    "eyebrow": "Block Bank",
+    "tagline": "Block Bank",
     "title": "Templates",
     "subtitle_one": "published template available",
     "subtitle_many": "published templates available",
@@ -12,7 +12,7 @@
     "pages": "pages"
   },
   "es": {
-    "eyebrow": "Block Bank",
+    "tagline": "Banco de Bloques",
     "title": "Templates",
     "subtitle_one": "template publicado disponible",
     "subtitle_many": "templates publicados disponibles",

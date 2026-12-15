@@ -1,8 +1,10 @@
 {
   "en": {
-    "rights": "Cromatica Media. All rights reserved."
+    "mark": "Cromatica Media.",
+    "rights": "All rights reserved."
   },
   "es": {
-    "rights": "Cromatica Media. Todos los derechos reservados."
+    "mark": "Cromatica Media.",
+    "rights": "Todos los derechos reservados."
   }
 }

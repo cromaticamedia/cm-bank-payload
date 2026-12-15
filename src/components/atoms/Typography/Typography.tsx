@@ -1,12 +1,22 @@
 import { cn } from '@/utils/styles'
 
-//@Props
+export type TypographyVariantType =
+  | 'label1'
+  | 'label2'
+  | 'label3'
+  | 'label4'
+  | 'label5'
+  | 'label6'
+  | 'link1'
+  | 'span'
+  | 'p'
+
 interface TypographyProps {
   text?: string
   isRawHtml?: boolean
   htmlTag?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'span' | 'p'
   className?: string
-  variant?: 'label1' | 'label2' | 'label3' | 'label4' | 'label5' | 'label6' | 'span' | 'p'
+  variant?: TypographyVariantType
   children?: React.ReactNode
 }
 const defaultTagMap: Record<string, TypographyProps['htmlTag']> = {
@@ -33,14 +43,26 @@ const Typography = ({
   const Tag = htmlTag || defaultTagMap[variant] || 'p'
   const commonClass = 'w-fit'
   const variants = {
-    label1: 'leading-11 text-size-8 md:text-size-8 lg:text-size-9 md:leading-14 lg:leading-16', // Title
-    label2: 'leading-10 text-size-5 md:text-size-6 lg:text-size-7', // Title Section
-    label3: 'leading-9 text-size-4 md:text-size-5 lg:text-size-5', // Title Cards
-    label4: 'leading-8 text-size-3 md:text-size-4 lg:text-size-5',
-    label5: 'leading-6 text-size-2 md:text-size-3 lg:text-size-3', // Descriptions under title
-    label6: 'leading-5 text-size-1 md:text-size-1 lg:text-size-1', // Tagline
-    p: 'leading-5 text-size-1',
-    span: 'leading-5 text-size-1',
+    label1: [
+      'text-size-8 md:text-size-9 lg:text-size-11 xl:text-size-12',
+      'leading-1 md:leading-14 lg:leading-15 xl:leading-20',
+    ].join(' '),
+    label2: [
+      'text-size-7 md:text-size-8 lg:text-size-10 xl:text-size-11',
+      'leading-10 lg:leading-2',
+    ].join(' '),
+    label3: ['text-size-5 sm:text-size-6 md:text-size-7', 'leading-4'].join(' '),
+    label4: ['text-size-3 md:text-size-4 lg:text-size-5', 'leading-6'].join(' '),
+    label5: [
+      'text-size-2 sm:text-size-3 md:text-size-3 lg:text-size-3 xl:text-size-3',
+      'leading-6 lg:leading-5',
+    ].join(' '),
+    label6: ['text-size-2 sm:text-size-3 lg:text-size-3', 'leading-5 lg:leading-6'].join(' '),
+    link1: ['text-size-2 lg:text-[15px] xl:text-size-3', 'leading-5 lg:leading-6'].join(' '),
+    p: ['text-size-2 md:text-size-3 lg:text-size-4 xl:text-size-5', 'leading-5 md:leading-6'].join(
+      ' ',
+    ),
+    span: ['text-[10px] sm:text-size-1 sm:text-md', 'leading-3 sm:leading-5'].join(' '),
   }
 
   const currentVariant = variants[variant] || variants.p

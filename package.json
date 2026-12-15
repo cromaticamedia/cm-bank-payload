@@ -18,7 +18,11 @@
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "db:backup": "bash src/scripts/Database/generate-backup.sh",
-    "db:restore": "bash src/scripts/Database/restore-backup.sh"
+    "db:restore": "bash src/scripts/Database/restore-backup.sh",
+    "migrate": "cross-env NODE_OPTIONS=--no-deprecation DB_MIGRATE=TRUE payload migrate",
+    "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
+    "migrate:status": "cross-env NODE_OPTIONS=--no-deprecation DB_MIGRATE=TRUE payload migrate:status",
+    "build:migrate": "pnpm migrate && pnpm build"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

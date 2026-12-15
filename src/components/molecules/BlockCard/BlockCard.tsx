@@ -16,17 +16,11 @@ import { useTranslations } from '@/hooks/useTranslations'
 import translations from './translations.json'
 import { Chip, type ChipVariant } from '@/components/atoms/Chip'
 import type { BlockStatus } from '@/catalogs/blocks'
-import { BLOCK_CATEGORIES, BLOCK_STATUSES } from '@/catalogs/blocks'
+import { BLOCK_CATEGORIES, BLOCK_STATUSES, STATUS_VARIANTS } from '@/catalogs/blocks'
 
 interface BlockCardProps {
   block: BlockCardData
   locale: LocaleCode
-}
-
-const STATUS_VARIANTS: Record<BlockStatus, ChipVariant> = {
-  stable: 'success',
-  draft: 'warning',
-  deprecated: 'danger',
 }
 
 export default function BlockCard({ block, locale }: BlockCardProps) {
@@ -50,7 +44,7 @@ export default function BlockCard({ block, locale }: BlockCardProps) {
   return (
     <NavLink
       href={`/${locale}/blocks/${block.slug}`}
-      className="p-3 group flex flex-col gap-3 bg-neutral-1000 dark:bg-neutral-200/50 border border-neutral-800 dark:border-neutral-700/50 hover:border-primary-500/50 hover:bg-neutral-900/20 dark:hover:bg-neutral-200 transition-all duration-200 shadow-xs hover:scale-105 cursor-pointer"
+      className="p-3 group flex flex-col justify-between gap-3 bg-neutral-1000 dark:bg-neutral-200/50 border border-neutral-800 dark:border-neutral-700/50 hover:border-primary-500/50 hover:bg-neutral-900/20 dark:hover:bg-neutral-200 transition-all duration-200 shadow-xs hover:scale-105 cursor-pointer"
     >
       {/* Header — category + status */}
       <CardHeader className="w-full px-0 py-0">
@@ -81,7 +75,7 @@ export default function BlockCard({ block, locale }: BlockCardProps) {
             />
           </div>
         ) : (
-          <div className="w-full aspect-video flex items-center justify-center bg-neutral-800 dark:bg-neutral-400/30">
+          <div className="w-full aspect-video flex items-center justify-center bg-neutral-800 dark:bg-neutral-300/40 backdrop-blur-xs">
             <Typography text={t.noPreview} variant="p" className="text-neutral-600 font-mono" />
           </div>
         )}
@@ -94,25 +88,27 @@ export default function BlockCard({ block, locale }: BlockCardProps) {
           <Typography
             text={block.description as string}
             variant="label6"
-            className="text-neutral-400 dark:text-neutral-700 line-clamp-3 leading-5"
+            className="text-neutral-400 dark:text-neutral-700 line-clamp-3 leading-7"
           />
         )}
       </CardBody>
-      <Separator />
-      <CardFooter className="py-0 px-0 w-full justify-between">
-        <Typography
-          text={installCommand}
-          variant="label6"
-          className="text-neutral-400 dark:text-neutral-700 truncate max-w-[90%]"
-        />
-        <Button
-          isIcon
-          icon="CopyIcon"
-          iconVariant="none"
-          iconSize="sm"
-          onClick={handleCopy}
-          className="text-neutral-400 hover:text-primary-400 transition-colors shrink-0 hover:bg-neutral-300 hover:text-white rounded-sm"
-        />
+      <CardFooter className="py-0 px-0 w-full flex-col gap-3">
+        <Separator />
+        <div className="py-0 px-0 w-full flex justify-between">
+          <Typography
+            text={installCommand}
+            variant="label6"
+            className="text-neutral-400 dark:text-neutral-700 truncate max-w-[90%]"
+          />
+          <Button
+            isIcon
+            icon="CopyIcon"
+            iconVariant="none"
+            iconSize="sm"
+            onClick={handleCopy}
+            className="text-neutral-400 hover:text-primary-400 transition-colors shrink-0 hover:bg-neutral-300 hover:text-white rounded-sm"
+          />
+        </div>
       </CardFooter>
     </NavLink>
   )

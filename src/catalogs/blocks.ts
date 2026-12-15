@@ -1,3 +1,5 @@
+import type { ChipVariant } from '@/components/atoms/Chip'
+
 export const BLOCKS_PER_PAGE = 8
 
 type Localized = { en: string; es: string }
@@ -47,6 +49,12 @@ export const BLOCK_STATUSES = [
     },
   },
 ] as const satisfies readonly { value: string; label: Localized; description: Localized }[]
+
+export const STATUS_VARIANTS: Record<BlockStatus, ChipVariant> = {
+  stable: 'success',
+  draft: 'warning',
+  deprecated: 'danger',
+}
 
 export type BlockStatus = (typeof BLOCK_STATUSES)[number]['value']
 

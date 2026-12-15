@@ -5,9 +5,10 @@ import { useLoading } from '@/hooks/useLoading'
 import { usePathname, useSearchParams } from 'next/navigation'
 import type { ComponentProps } from 'react'
 
-type NavLinkProps = ComponentProps<typeof Link>
-
-export default function NavLink({ onClick, href, ...props }: NavLinkProps) {
+interface NavLinkProps extends ComponentProps<typeof Link> {
+  disableLoading?: boolean
+}
+export default function NavLink({ onClick, href, disableLoading, ...props }: NavLinkProps) {
   const { startLoading } = useLoading()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -26,7 +27,7 @@ export default function NavLink({ onClick, href, ...props }: NavLinkProps) {
         const targetUrl = href.toString()
 
         if (!isNewTab && targetUrl !== currentUrl) {
-          startLoading()
+          !disableLoading && startLoading()
         }
         onClick?.(e)
       }}
