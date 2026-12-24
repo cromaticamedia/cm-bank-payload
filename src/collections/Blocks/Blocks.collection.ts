@@ -54,6 +54,14 @@ const Blocks: CollectionConfig = {
         beforeDocumentControls: [{ path: '@/components/payload/ViewInBankBtn#default' }],
       },
     },
+    livePreview: {
+      url: ({ data }) => (data?.id ? `/block-preview/${data.id}` : null),
+      breakpoints: [
+        { name: 'mobile', label: 'Mobile', width: 375, height: 667 },
+        { name: 'tablet', label: 'Tablet', width: 768, height: 1024 },
+        { name: 'desktop', label: 'Desktop', width: 1440, height: 900 },
+      ],
+    },
   },
   versions: { maxPerDoc: 20 },
   access: {
@@ -62,6 +70,7 @@ const Blocks: CollectionConfig = {
     update: (args) => isAdmin(args) || isDeveloper(args),
     delete: isAdmin,
   },
+
   hooks: {
     beforeValidate: [
       async ({ data }) => {
